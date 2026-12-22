@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>NoSQL and MongoDB quiz</title>
+<meta name="claude:search" content="Multiple-choice exam trainer on NoSQL and MongoDB for weeks 1 to 3 of a database course: NoSQL types, CAP and BASE, mongosh CRUD, data modeling, JSON and BSON. Mock exams of 20 or 40, quick 10, practice by topic, a saved mistakes list, and explanations in Kazakh or English. Dark green theme.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Dark in both themes on purpose: study trainer, white text on deep green */
+:root{color-scheme:dark;--bg:#04211a;--card:#0a3228;--card2:#0f4034;--line:#1f5a49;--ink:#fff;--mute:#a9cbbd;--acc:#3df08a;--on:#04211a;--bad:#ff8f7d;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:27px;line-height:1.15;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;min-height:44px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}button:disabled{opacity:.4;cursor:default}
+code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere;color:#b9ffd6}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}.mute{color:var(--mute)}[hidden]{display:none!important}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 18px;font-weight:650}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px}
+#brand{background:none;border:0;padding:0;font:700 17px var(--mono)}#brand b{color:var(--acc)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card)}
+.seg button{border:0;background:none;border-radius:9px;padding:0 13px;font-weight:700;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+</style>
+<header><div class="wrap"><button id="brand" aria-label="Go to home"><b>&gt;</b> nosql.quiz()</button>
+<div class="seg" role="group" aria-label="Explanation language"><button data-lang="kk">KAZ</button><button data-lang="en">ENG</button></div></div></header>
+
+<main class="wrap">
+<section id="home">
+<style>
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:36px 0 44px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.hero p{margin:16px 0 22px;max-width:46ch;font-size:17px}
+.doc{background:#021611;border:1px solid var(--line);border-radius:18px;padding:20px 22px;font:15px/1.9 var(--mono);overflow-wrap:anywhere}
+.doc div{padding-left:1.4em}.doc i{font-style:normal;color:#8fd9ff}.doc b{color:var(--acc);font-weight:600}.doc s{text-decoration:none;color:#ffd98a}
+@media(max-width:720px){.hero{grid-template-columns:1fr;gap:24px;padding:18px 0 34px}.doc{font-size:14px;padding:16px}}
+</style>
+<div class="hero"><div><h1>Get NoSQL into your own memory</h1><p class="mute">Weeks 1–3: NoSQL types, CAP and BASE, mongosh, data modeling, JSON and BSON. Questions in English, explanations in Kazakh or English.</p>
+<div class="row"><button class="btn main" data-mode="mock20">Start mock exam</button><button class="btn" id="resume" hidden>Continue quiz</button></div></div>
+<div class="doc" aria-label="Quiz facts"><span class="mute">db.exam.findOne()</span><br>{<div><i>questions</i>: <b id="nAll"></b>,</div><div><i>topics</i>: <b id="nTop"></b>,</div><div><i>week</i>: <s>"3 of 10"</s>,</div><div><i>attempts</i>: <b id="nTry"></b>,</div><div><i>mistakes</i>: <b id="nBad"></b>,</div><div><i>panic</i>: <s>null</s></div>}</div></div>
+
+<style>
+.modes,.topics{display:grid;gap:12px;margin-top:18px}.modes{grid-template-columns:repeat(4,1fr)}.topics{grid-template-columns:repeat(2,1fr)}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;transition:background .15s}
+.tile:hover{background:var(--card2)}.tile strong{font-size:18px;line-height:1.25}.tile span{font-size:14px;color:var(--mute)}
+.tile.hot{background:var(--acc);color:var(--on);border-color:var(--acc)}.tile.hot span{color:#0b4630}
+.links{margin:12px 0 44px}.links button{background:none;border:0;padding:0 14px 0 0;color:var(--acc);font-weight:650;text-align:left}
+.wk{margin:26px 0 0;font-size:17px}.bar{height:6px;border-radius:9px;background:#04211a;overflow:hidden;margin-top:auto}.bar i{display:block;height:100%;background:var(--acc)}
+.how{margin:36px 0 48px;padding-top:22px;border-top:1px solid var(--line);max-width:70ch}
+@media(max-width:860px){.modes{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.topics{grid-template-columns:1fr}.tile{padding:15px}}
+</style>
+<h2>Choose your mode</h2>
+<div class="modes">
+<button class="tile hot" data-mode="mock20"><strong>Mock exam 20</strong><span>Mixed questions from every topic</span></button>
+<button class="tile" data-mode="mock40"><strong>Mock exam 40</strong><span>A longer check before the real thing</span></button>
+<button class="tile" data-mode="quick"><strong>Quick 10</strong><span>For the break between classes</span></button>
+<button class="tile" data-mode="weak"><strong>My mistakes</strong><span>Only what you got wrong</span></button></div>
+<div class="links"><button data-mode="all">Take all questions</button><button data-mode="w3">Focus on week 3</button></div>
+<h2>Study by topic</h2><div id="topics"></div>
+<p class="how mute">Pick A–D, move between questions freely, then submit. Answers and explanations stay hidden until you submit. Results and mistakes are saved in this browser. Keyboard: A–D and the arrow keys.</p>
+</section>
+
+<section id="quiz" hidden>
+<style>
+#quiz,#result{max-width:760px;margin:auto;padding:14px 0 60px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:10px 0 14px}.top b{font-size:30px;line-height:1}
+.prog{height:7px;border-radius:9px;background:var(--card2);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.q{margin:26px 0 18px;font-size:clamp(20px,3.6vw,25px);line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.opt{display:flex;gap:13px;align-items:center;width:100%;text-align:left;margin:10px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);min-height:58px}
+.opt u{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--card2);text-decoration:none;font-weight:750}
+.opt span{overflow-wrap:anywhere}.opt[aria-checked=true]{border-color:var(--acc);background:var(--card2)}.opt[aria-checked=true] u{background:var(--acc);color:var(--on)}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}.end{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:400px;width:calc(100% - 32px)}dialog::backdrop{background:#000a}dialog p{margin:10px 0 18px}
+</style>
+<button class="btn" id="back">All modes</button>
+<div class="top"><h2 id="title"></h2><div><b id="cur"></b> <span class="mute" id="tot"></span></div></div>
+<div class="prog"><i id="fill"></i></div>
+<p class="mute" id="topic" style="margin-top:18px"></p><h3 class="q" id="text" style="margin-top:6px"></h3>
+<div id="opts" role="radiogroup" aria-label="Answer choices"></div>
+<div class="nav"><button class="btn" id="prev">Previous</button><button class="btn main" id="next">Next</button></div>
+<div class="end"><span class="mute" id="done"></span><button class="btn" id="submit">Submit exam</button></div>
+</section>
+
+<section id="result" hidden>
+<style>
+.score{background:var(--acc);color:var(--on);border-radius:20px;padding:24px;margin:14px 0 18px}.score b{font-size:68px;line-height:1;letter-spacing:-.04em}.score p{font-weight:650;margin-top:8px}
+.rev{border-top:1px solid var(--line);padding:20px 0}.rev h3{font-size:18px;line-height:1.4;margin:4px 0 10px;overflow-wrap:anywhere}.rev p{margin:5px 0;overflow-wrap:anywhere}
+.good{color:var(--acc)}.badc{color:var(--bad)}.why{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:10px!important}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:34px 0 14px}
+</style>
+<h2 id="rt"></h2><div class="score"><b id="pct"></b><p id="grade"></p><p id="counts"></p></div>
+<div class="row"><button class="btn main" id="again">Retry</button><button class="btn" id="fix">Practice mistakes</button><button class="btn" id="homeb">All modes</button></div>
+<div class="rh"><h2>Answer review</h2><div class="seg" role="group" aria-label="Filter answers"><button data-f="all">All</button><button data-f="bad">Mistakes</button></div></div>
+<div id="review"></div>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h3 id="dt"></h3><p class="mute" id="dp"></p><div class="row"><button class="btn main" id="dn">Keep answering</button><button class="btn" id="dy"></button></div></dialog>
+
+<script>
+// Topics: id, week, title
+const TOPICS=[
+[1,1,"NoSQL and database types"],[2,1,"CAP, ACID and BASE"],
+[3,2,"MongoDB basics"],[4,2,"CRUD in mongosh"],
+[5,3,"Data modeling"],[6,3,"JSON syntax"],[7,3,"BSON types and Extended JSON"],[8,3,"Inserts, import and queries by type"]];
+// Question: [topic, text, [correct, wrong, wrong, wrong], English explanation, Kazakh explanation]. `x` renders as code.
+const Q=[
+[1,"What does NoSQL stand for?",["Not Only SQL","No SQL at All","New Order SQL","Non-Open SQL"],"NoSQL means Not Only SQL: it does not forbid SQL, it goes beyond the relational model.","NoSQL — Not Only SQL. «SQL жоқ» дегенді емес, «тек SQL ғана емес» дегенді білдіреді."],
+[1,"What do NoSQL databases have in common?",["They are non-relational","They are always in-memory","They are all closed source","They are single-server only"],"The shared feature is that they do not use the relational table model.","Ортақ қасиеті — олар relational емес."],
+[1,"What pushed the development of NoSQL in 2000–2005?",["The DotCom boom and web scale","The release of the first RDBMS","The arrival of mobile payments","The end of the SQL standard"],"The DotCom boom brought amounts of data and users that needed new scaling solutions.","DotCom boom кезінде дерек пен қолданушы көбейіп, жаңа scale шешімдері керек болды."],
+[1,"What became common around 2010 in the NoSQL timeline?",["Cloud adoption and DBaaS","Punch cards and tapes","Hierarchical databases","The first SQL standard"],"Around 2010 cloud adoption grew and Database as a Service spread.","2010 жылдар шамасында cloud пен DBaaS (Database as a Service) кең тарады."],
+[1,"What does horizontal scaling mean?",["Adding more servers to the cluster","Adding more RAM to one server","Adding more columns to a table","Adding more indexes to a field"],"Horizontal scaling (scale out) adds machines. More RAM or CPU in one machine is vertical scaling.","Horizontal scaling — жаңа серверлер қосу. Бір серверге RAM/CPU қосу — vertical scaling."],
+[1,"What makes sharding easier in most NoSQL databases?",["A global unique key","A foreign key check","A stored procedure","A multi-table join"],"A global unique key shows which node a record belongs to.","Global unique key арқылы жазбаның қай node-та тұратыны анықталады."],
+[1,"Which NoSQL type is the simplest?",["Key-Value","Document","Column","Graph"],"Key-Value works like a hashmap: one key gives one value.","Key-Value hashmap сияқты жұмыс істейді: бір key — бір value."],
+[1,"In a Key-Value database, why can't you query by fields inside the value?",["The value is opaque to the database","The value is deleted after a read","The value can only be a number","The value is stored on the client"],"The database sees the value as a blob, so it can only search by key.","База value-дың ішін көрмейді, сондықтан тек key арқылы іздейді."],
+[1,"Which use case fits a Key-Value database best?",["User session storage","Social friend graphs","Many-to-many reports","Fraud ring detection"],"A session is read and written whole by its ID, which is exactly key → value.","Session толығымен ID арқылы оқылып-жазылады, бұл дәл key → value."],
+[1,"Which formats do document databases typically store?",["JSON, BSON or XML","CSV, TSV or TXT","PNG, JPG or SVG","EXE, DLL or BAT"],"Documents are usually JSON-like (JSON/BSON) or XML.","Document әдетте JSON/BSON немесе XML форматында сақталады."],
+[1,"Which database is a document database?",["MongoDB","Redis","Neo4j","Cassandra"],"MongoDB is document, Redis is key-value, Neo4j is graph, Cassandra is column.","MongoDB — document, Redis — key-value, Neo4j — graph, Cassandra — column."],
+[1,"Which data suits a wide-column database best?",["Large amounts of sparse data","Small highly related tables","Deeply connected friend links","Bank data with strict joins"],"Column stores handle big sparse data well because empty columns take no space.","Көп бағаны бос (sparse) үлкен дерекке column база ыңғайлы."],
+[1,"Which column-store feature removes expired data automatically?",["TTL","JOIN","ACID","CRUD"],"TTL (time to live) deletes data after a set period.","TTL (time to live) мерзімі өткен деректі автоматты түрде өшіреді."],
+[1,"What do graph databases store?",["Nodes and edges","Rows and tables","Keys and blobs","Pages and files"],"Entities are nodes and relationships are edges.","Entity — node, байланыс — edge."],
+[1,"Which type is best for a recommendation engine based on connections?",["Graph database","Key-Value store","File system","Column store"],"Recommendations follow relationships (friend of a friend), which graphs traverse quickly.","Ұсыныстар байланыстарға сүйенеді, ал graph оларды тез аралайды."],
+
+[2,"What do the letters in CAP stand for?",["Consistency, Availability, Partition tolerance","Concurrency, Atomicity, Partition tolerance","Consistency, Atomicity, Persistent storage","Caching, Availability, Parallel processing"],"CAP = Consistency, Availability, Partition tolerance.","CAP = Consistency, Availability, Partition tolerance."],
+[2,"What does the CAP theorem say about a network partition?",["You choose consistency or availability","You keep all three guarantees as usual","You lose every guarantee at the same time","You must switch to a relational database"],"When nodes cannot talk to each other, the system either refuses some requests (CP) or may return stale data (AP).","Желі бөлінгенде жүйе не consistency (CP), не availability (AP) таңдайды."],
+[2,"What does Consistency mean in CAP?",["Every read gets the latest write","Every request gets some response","Every node has different data","Every table follows a schema"],"In CAP, consistency means all clients see the same latest data.","CAP-тағы consistency: барлық клиент соңғы жазылған деректі көреді."],
+[2,"What does Availability mean in CAP?",["Every request to a live node gets a response","Every request returns the newest saved value","Every server in the cluster never goes down","Every client can change the database schema"],"Available means a response always comes, though the data may be stale.","Availability: жауап әрқашан келеді, бірақ дерек ескі болуы мүмкін."],
+[2,"What does Partition tolerance mean?",["The system works despite lost node links","The system splits its tables into columns","The system stores its data on two disks","The system limits the size of each shard"],"The system keeps operating even when messages between nodes are lost.","Node-тар арасындағы байланыс үзілсе де жүйе жұмысын жалғастырады."],
+[2,"How is MongoDB usually classified with default settings?",["CP","AP","CA","None"],"During a partition writes go only to the primary, so MongoDB favours consistency.","Partition кезінде жазу тек primary арқылы өтеді, сондықтан MongoDB — CP."],
+[2,"Which database is usually classified as AP?",["Cassandra","MongoDB","HBase","MySQL"],"Cassandra keeps answering during a partition and syncs the data later.","Cassandra partition кезінде де жауап береді, деректі кейін теңестіреді."],
+[2,"What does the A in ACID mean?",["Atomicity","Availability","Authority","Asynchrony"],"Atomicity: a transaction is done completely or not at all.","Atomicity: транзакция не толық орындалады, не мүлде орындалмайды."],
+[2,"Which ACID property keeps saved data after a crash?",["Durability","Isolation","Atomicity","Consistency"],"After a commit the data survives power loss or a crash.","Durability: commit болған дерек апаттан кейін де сақталады."],
+[2,"Which ACID property stops parallel transactions from disturbing each other?",["Isolation","Durability","Atomicity","Consistency"],"Isolation makes concurrent transactions behave as if they ran separately.","Isolation: параллель транзакциялар бір-біріне кедергі жасамайды."],
+[2,"What does BASE stand for?",["Basically Available, Soft state, Eventual consistency","Basic Atomicity, Shared state, Exact consistency","Binary Access, Stored state, External consistency","Balanced Access, Strict state, Enforced consistency"],"BASE is the softer alternative to ACID in many distributed databases.","BASE = Basically Available, Soft state, Eventual consistency. ACID-тің жұмсақ баламасы."],
+[2,"What does eventual consistency mean?",["Replicas become the same after some time","Replicas are the same after every write","Replicas are compared once in a month","Replicas are never the same as each other"],"If writes stop, all copies will match, but not instantly.","Жаңа жазу болмаса, көшірмелер біраз уақыттан кейін теңеседі."],
+[2,"Which case needs ACID the most?",["A bank transfer","A likes counter","A news feed","A view counter"],"Money must not disappear halfway through. A like can arrive a second later.","Ақша жолда жоғалмауы керек, ал лайк бір секунд кешіксе де болады."],
+[2,"Which case accepts eventual consistency easily?",["Post likes on a social network","Money transfer between accounts","Payment for a plane ticket seat","Withdrawal of cash from an ATM"],"Nobody suffers if a like count is slightly out of date.","Лайк саны сәл ескірсе, ешкім зардап шекпейді."],
+[2,"At what level is a MongoDB write always atomic?",["A single document","A whole database","A whole collection","A whole cluster"],"One document is always updated atomically. For several documents you need a transaction (since version 4.0).","Бір document әрқашан atomic жаңарады. Бірнешеуіне transaction керек (4.0 нұсқасынан бастап)."],
+
+[3,"What is a database in MongoDB?",["A physical container for collections","A single record made of fields","A query language for documents","A program that draws the tables"],"A database holds collections, and collections hold documents.","Database ішінде collection-дар, ал олардың ішінде document-тер тұрады."],
+[3,"What is a table in SQL called in MongoDB?",["Collection","Document","Field","Cluster"],"Table → collection, row → document, column → field.","Table → collection, row → document, column → field."],
+[3,"What is a row in SQL called in MongoDB?",["Document","Collection","Database","Field"],"A row corresponds to a document.","SQL-дегі row MongoDB-де document деп аталады."],
+[3,"Which command lists the databases?",["`show dbs`","`list dbs`","`get dbs`","`print dbs`"],"`show dbs` lists databases that already contain data.","`show dbs` ішінде дерегі бар базаларды көрсетеді."],
+[3,"What happens after `use shop` if `shop` does not exist?",["It switches, and creates on first insert","It returns an error about missing data","It creates the database files right away","It asks you to confirm the new database"],"`use` only switches the context. The database appears when the first data is saved.","`use` тек ауысады. База алғашқы дерек жазылғанда ғана құрылады."],
+[3,"Why might a new database be missing from `show dbs`?",["It has no data in it yet","It has too long a name","It has no index in it yet","It has too many fields"],"Empty databases are not stored, so they are not listed.","Бос база сақталмайды, сондықтан тізімде көрінбейді."],
+[3,"Which command shows which database you are in?",["`db`","`use`","`pwd`","`me`"],"Typing `db` prints the current database name.","`db` деп жазсаң, қазіргі базаның атын шығарады."],
+[3,"Which command creates a collection explicitly?",["`db.createCollection('users')`","`db.newCollection('users')`","`db.addCollection('users')`","`db.makeCollection('users')`"],"The explicit way is `createCollection()`. The implicit way is just inserting a document.","Анық жолы — `createCollection()`. Жанама жолы — бірден insert жасау."],
+[3,"Which operation can also create a missing collection?",["`createIndex()`","`findOne()`","`deleteOne()`","`countDocuments()`"],"Both an insert and `createIndex()` create the collection if it is missing.","Insert та, `createIndex()` те collection жоқ болса, оны құрады."],
+[3,"Which two database names cannot exist together?",["`Shop` and `shop`","`shop1` and `shop2`","`shop` and `blog`","`shop` and `shops`"],"Names cannot differ only by letter case.","Базалардың аты тек әріп регистрімен ерекшелене алмайды."],
+[3,"A database name must be shorter than…",["64 characters","16 characters","24 characters","99 characters"],"The database name must have fewer than 64 characters.","База аты 64 таңбадан аз болуы керек."],
+[3,"Which collection name is not allowed for your own data?",["`system.users`","`shop_users`","`usersSystem`","`users2026`"],"The `system.` prefix is reserved for internal collections.","`system.` префиксі жүйенің ішкі collection-дарына арналған."],
+[3,"What does flexible schema mean?",["Documents in one collection may have different fields","Documents in one collection must have equal fields","Documents can be stored without any `_id` field at all","Documents can only hold fields of the string type"],"By default, documents in one collection can have different fields and types.","Әдепкіде бір collection-дағы document-тердің field-тері әртүрлі бола алады."],
+[3,"Which field is required in every stored document?",["`_id`","`id`","`key`","`name`"],"`_id` is the unique primary key. If you skip it, an ObjectId is generated.","`_id` — бірегей primary key. Жазбасаң, ObjectId автоматты түрде қойылады."],
+[3,"What is the maximum size of one document?",["16 MB","4 MB","64 MB","1 GB"],"The BSON document limit is 16 MB. Bigger files use GridFS.","Бір BSON document-тің шегі — 16 MB. Үлкен файлға GridFS қолданылады."],
+[3,"How does a Node.js or Python backend talk to MongoDB?",["Through a driver","Through a browser","Through a CSV file","Through a compiler"],"Each language has an official driver that sends commands to the server.","Әр тілдің серверге команда жіберетін ресми driver-і бар."],
+
+[4,"Which method inserts several documents in one call?",["`insertMany([ ... ])`","`insertAll([ ... ])`","`insertOne([ ... ])`","`addMany([ ... ])`"],"`insertMany()` takes an array of documents.","`insertMany()` document-тер массивін қабылдайды."],
+[4,"What does `db.users.find({ age: 20 })` return?",["All users whose age is 20","The first 20 users found","All users older than 20","Only the age of 20 users"],"The first argument is the filter: here age equals 20.","Бірінші аргумент — filter: age мәні 20-ға тең барлық user."],
+[4,"What does `findOne()` return when nothing matches?",["`null`","`[]`","`0`","`{}`"],"`findOne()` returns a document or `null`. `find()` returns a cursor.","Сәйкестік болмаса `findOne()` `null` қайтарады. `find()` cursor қайтарады."],
+[4,"Which filter finds products with a price above 100?",["`{ price: { $gt: 100 } }`","`{ price: { $lt: 100 } }`","`{ $gt: { price: 100 } }`","`{ price: { $in: 100 } }`"],"`$gt` means greater than and goes inside the field.","`$gt` — greater than, ол field-тің ішіне жазылады."],
+[4,"What does `$gte: 18` mean?",["18 or more","Less than 18","Exactly 18","Not equal to 18"],"`$gte` is greater than or equal.","`$gte` — үлкен немесе тең, яғни 18 және одан жоғары."],
+[4,"Which operator matches any value from a list?",["`$in`","`$eq`","`$ne`","`$all`"],"`{ city: { $in: ['Astana', 'Almaty'] } }` matches either city.","`$in` тізімдегі кез келген мәнге сәйкес келгенін табады."],
+[4,"Which update is written correctly?",["`updateOne({ _id: 1 }, { $set: { age: 21 } })`","`updateOne({ $set: { age: 21 } }, { _id: 1 })`","`updateOne({ _id: 1 }, { age: 21 }, { $set: 1 })`","`updateOne({ _id: 1, $set: { age: 21 } }, { })`"],"Filter first, then the update with an operator such as `$set`.","Алдымен filter, содан кейін `$set` сияқты операторы бар update жазылады."],
+[4,"What does `$inc: { stock: -1 }` do?",["Decreases stock by one","Sets stock to minus one","Removes the stock field","Sorts stock descending"],"`$inc` adds the number, and adding -1 decreases it.","`$inc` санды қосады, ал -1 қосу мәнді біреуге азайтады."],
+[4,"Which operator removes a field from a document?",["`$unset`","`$pull`","`$remove`","`$delete`"],"`$unset` removes a field. `$pull` removes items from an array.","`$unset` field-ті өшіреді. `$pull` массивтен элемент алады."],
+[4,"Which operator adds an item to an array?",["`$push`","`$inc`","`$add`","`$set`"],"`$push` appends an item to the end of the array.","`$push` элементті массивтің соңына қосады."],
+[4,"What does `upsert: true` do?",["Inserts a document if none matches","Updates all documents that match","Deletes a document after updating","Returns a document before updating"],"Upsert = update + insert: update the match, or insert if there is none.","Upsert = update + insert: табылса жаңартады, табылмаса жаңасын қосады."],
+[4,"What does `replaceOne()` do to the matched document?",["Replaces everything except `_id`","Changes only the listed fields","Deletes it and changes the `_id`","Copies it into a new collection"],"All other old fields disappear. To change only some fields use `$set`.","`_id`-ден басқа ескі field-тердің бәрі кетеді. Тек бөлігін өзгертуге `$set` керек."],
+[4,"What does `db.users.deleteMany({})` do?",["Deletes all documents, keeps the collection","Deletes the collection and all its indexes","Deletes only the first document it can find","Deletes nothing because the filter is empty"],"An empty filter matches everything. `drop()` removes the collection itself.","Бос filter бәріне сәйкес келеді. Collection-ды өзімен бірге `drop()` өшіреді."],
+[4,"What does `find({}, { name: 1, _id: 0 })` show?",["Only the name field","Only the `_id` field","All fields but name","Only the first name"],"The second argument is the projection: 1 shows a field, 0 hides it.","Екінші аргумент — projection: 1 көрсетеді, 0 жасырады."],
+[4,"Which query returns the 3 most expensive products?",["`find().sort({ price: -1 }).limit(3)`","`find().sort({ price: 1 }).limit(3)`","`find().sort({ price: -1 }).skip(3)`","`find().limit({ price: -1 }).sort(3)`"],"`-1` sorts descending, and `limit(3)` keeps three.","`-1` — кему реті, `limit(3)` үшеуін ғана қалдырады."],
+[4,"An update returns matchedCount 1 and modifiedCount 0. Why?",["The value was already the same","The document was not found","The collection was missing","The update was run two times"],"The document was found, but the new value equals the old one.","Document табылды, бірақ жаңа мән ескі мәнмен бірдей болды."],
+
+[5,"What is an embedded data model?",["Related data inside one document","Related data in two databases","Related data split into tables","Related data in separate files"],"Embedding stores related data together, so it is denormalized.","Байланысты дерек бір document ішінде сақталады (denormalized)."],
+[5,"What is a normalized data model in MongoDB?",["Documents linked by references","Documents nested in each other","Documents without any arrays","Documents copied many times"],"Normalized means separate documents that store each other's IDs.","Normalized: document-тер бөлек тұрып, бір-біріне ID арқылы сілтейді."],
+[5,"What is the main benefit of embedding?",["One read returns all related data","One document has no size limit","One value is never duplicated","One update changes all copies"],"Everything is in one document, so one query is enough.","Бәрі бір document-те, сондықтан бір сұраныс жеткілікті."],
+[5,"What is a risk of embedding?",["The document may grow too large","The data may need more queries","The data may lose its `_id` field","The document may become a table"],"An array that keeps growing can reach the 16 MB limit and slow down work.","Өсе беретін массив 16 MB шегіне жетіп, жұмысты баяулатуы мүмкін."],
+[5,"When are references the better choice?",["For complex many-to-many relations","For one address of a single user","For data that is always read together","For a few tags of one small product"],"Large or shared data in many-to-many relations is better kept separately.","Күрделі many-to-many және ортақ дерекке reference қолайлы."],
+[5,"A patron has one address, and they are always read together. What fits?",["Embed the address in the patron","Put the address in another database","Copy the patron into every address","Link them through a third collection"],"One-to-one data read together is the classic case for embedding.","One-to-one және бірге оқылады, сондықтан embed жасаймыз."],
+[5,"A publisher has thousands of books. Where should the link be stored?",["`publisher_id` in each book","A `books` array in the publisher","A copy of all books in each book","A new database for each book"],"The array in the publisher would grow without limit, so the reference goes in the book.","Publisher ішіндегі массив шексіз өседі, сондықтан сілтеме кітапта сақталады."],
+[5,"What is an unbounded array?",["An array that can grow without limit","An array that has no numbers inside","An array that is stored without a name","An array that keeps exactly two items"],"For example, all comments of a popular post in one document. This is an anti-pattern.","Мысалы, танымал посттың барлық комментарийі бір document-те. Бұл — anti-pattern."],
+[5,"What comes first when you design a MongoDB schema?",["The queries the app will run","The third normal form rules","The list of all foreign keys","The number of cluster shards"],"In MongoDB, data that is used together is stored together, so queries come first.","MongoDB-де алдымен қосымшаның query-лері анықталады, schema содан кейін құрылады."],
+[5,"Which aggregation stage joins two collections?",["`$lookup`","`$match`","`$group`","`$project`"],"`$lookup` works like a left outer join.","`$lookup` SQL-дегі left outer join сияқты жұмыс істейді."],
+[5,"Which stage follows references recursively, like a hierarchy?",["`$graphLookup`","`$lookup`","`$unwind`","`$sortByCount`"],"`$graphLookup` does a recursive search, for example employee → manager → director.","`$graphLookup` рекурсивті іздейді: қызметкер → менеджер → директор."],
+[5,"What do you gain by precomputing a social feed for each user?",["Faster reads, slower writes","Faster writes, slower reads","Less storage, slower reads","Less storage, faster writes"],"The feed is ready to read, but every new post must be written to many feeds.","Оқу жылдам, бірақ әр жаңа пост көп лентаға жазылады."],
+[5,"What is the price of denormalization?",["Duplicated data must be kept in sync","Every read needs several extra joins","All fields must have the same data type","Every document must be the same size"],"If a copied value changes, you must update every copy.","Көшірілген мән өзгерсе, барлық көшірмені жаңарту керек."],
+[5,"Which data is best to embed in a product?",["Its width, height and depth","All orders since the launch","All users who have seen it","The full list of suppliers"],"Dimensions are small, belong to one product and are read with it.","Өлшемдер аз, тек сол өнімге тиесілі және бірге оқылады."],
+[5,"How do you query a city inside an embedded address?",["`{ 'address.city': 'Astana' }`","`{ address->city: 'Astana' }`","`{ address: city: 'Astana' }`","`{ 'address/city': 'Astana' }`"],"Dot notation reaches nested fields, and the path must be in quotes.","Ішкі field-ке dot notation арқылы жетеміз, жол тырнақшаға алынады."],
+
+[6,"What does JSON stand for?",["JavaScript Object Notation","Java Standard Output Network","JavaScript Ordered Nodes","Java Serialized Object Name"],"JSON is a text format based on JavaScript object syntax.","JSON — JavaScript Object Notation, мәтіндік формат."],
+[6,"How many data types does JSON have?",["6","4","8","12"],"String, number, boolean, null, array and object.","String, number, boolean, null, array, object — барлығы алты."],
+[6,"Which type does not exist in plain JSON?",["Date","Array","Boolean","Null"],"JSON has no date type, so dates are written as strings.","JSON-да date типі жоқ, күн string болып жазылады."],
+[6,"Which JSON is valid?",["`{\"name\": \"Lamp\"}`","`{'name': 'Lamp'}`","`{name: \"Lamp\"}`","`{\"name\": 'Lamp'}`"],"Both keys and strings need double quotes.","Key де, string те қос тырнақшада болуы керек."],
+[6,"What is wrong with `{\"inStock\": True}`?",["`True` must be lowercase","`True` must be in quotes","`inStock` has no space","`inStock` is too short"],"JSON is case-sensitive: only `true`, `false` and `null` are valid.","JSON регистрді ажыратады: тек `true`, `false`, `null` дұрыс."],
+[6,"What is wrong with `{\"a\": 1, \"b\": 2,}`?",["There is a trailing comma","There is a missing bracket","There are too many numbers","There are no single quotes"],"No comma is allowed after the last pair.","Соңғы жұптан кейін үтір қоюға болмайды."],
+[6,"What is wrong with `{\"tags\": [\"a\" \"b\"]}`?",["A comma is missing in the array","A colon is missing in the array","An array cannot contain strings","An array needs curly brackets"],"Array items are separated by commas: `[\"a\", \"b\"]`.","Массив элементтері үтірмен бөлінеді: `[\"a\", \"b\"]`."],
+[6,"Why does `{\"date\": ISODate(\"2026-09-10\")}` fail as JSON?",["JSON cannot contain function calls","JSON dates need the slash symbol","JSON cannot contain the word date","JSON dates must have a time zone"],"`ISODate()` is a mongosh function. JSON is only data.","`ISODate()` — mongosh функциясы, ал JSON-да функция болмайды."],
+[6,"Which value should replace `undefined` in JSON?",["`null`","`None`","`void`","`NaN`"],"`undefined`, `None` and `NaN` are not valid JSON.","`undefined`, `None`, `NaN` JSON-да жоқ. Бос мән — `null`."],
+[6,"How do you write a comment in standard JSON?",["Comments are not allowed","With `//` before the text","With `#` before the text","With `/* */` around the text"],"The JSON standard has no comments.","JSON стандартында комментарий жоқ."],
+[6,"Which brackets does a JSON array use?",["`[ ]`","`{ }`","`( )`","`< >`"],"`[ ]` is an array, `{ }` is an object.","`[ ]` — array, `{ }` — object."],
+[6,"Which type suits several product tags?",["Array","Object","Boolean","Number"],"Tags are a list of values, so an array fits.","Тегтер — мәндер тізімі, сондықтан array керек."],
+[6,"What type is the value in `{\"age\": \"20\"}`?",["String","Number","Object","Boolean"],"The quotes make it a string, even though it looks like a number.","Тырнақшада тұрғандықтан бұл string, санға ұқсаса да."],
+[6,"Which function turns a JSON string into a JavaScript object?",["`JSON.parse()`","`JSON.stringify()`","`JSON.object()`","`JSON.decode()`"],"`parse` goes from text to object, `stringify` from object to text.","`parse`: мәтін → object, `stringify`: object → мәтін."],
+[6,"Why does `{ name: 'Lamp' }` work in mongosh but not as JSON?",["mongosh runs JavaScript syntax","mongosh ignores all mistakes","mongosh converts it to XML","mongosh does not use objects"],"mongosh is a JavaScript shell, where keys may have no quotes and strings may use single quotes.","mongosh — JavaScript shell, онда key тырнақшасыз, string бір тырнақшамен жазыла береді."],
+
+[7,"What does BSON stand for?",["Binary JSON","Basic JSON","Big JSON","Base JSON"],"BSON is the binary form of JSON-like documents that MongoDB stores.","BSON — Binary JSON, MongoDB деректі осы форматта сақтайды."],
+[7,"What is the main difference between JSON and BSON?",["JSON is text, BSON is binary","JSON is binary, BSON is text","JSON has more types than BSON","JSON is only used on servers"],"JSON is readable text. BSON is binary and has more types.","JSON — оқылатын мәтін. BSON — екілік формат, типі көбірек."],
+[7,"Why can MongoDB skip through BSON fields quickly?",["BSON stores types and lengths","BSON stores only short strings","BSON stores fields as images","BSON stores fields in Excel"],"Length and type information lets the parser jump over fields it does not need.","Ұзындығы мен типі жазылғандықтан, қажетсіз field-терді аттап өтуге болады."],
+[7,"Is BSON always smaller than JSON?",["No, it can be larger","Yes, always by half","Yes, but only on disk","No, they are the same"],"Length and type data take space, so BSON is sometimes larger. Its goal is speed and types.","Жоқ: ұзындық пен тип те орын алады. BSON мақсаты — жылдамдық пен типтер."],
+[7,"Which type is right for money?",["Decimal128","Double (64-bit)","Int32","String"],"Decimal128 is exact, while Double has rounding errors.","Ақшаға Decimal128: дәл сақтайды. Double дөңгелектеу қатесін береді."],
+[7,"What is `0.1 + 0.2` with Double?",["`0.30000000000000004`","`0.3000000000000000`","`0.29999999999999000`","`0.33333333333333333`"],"Double cannot store 0.1 exactly in binary.","Double 0.1 санын екілік түрде дәл сақтай алмайды."],
+[7,"What is the maximum Int32 value?",["2,147,483,647","4,294,967,295","2,000,000,000","9,999,999,999"],"Int32 goes up to 2³¹ − 1.","Int32 шегі: 2³¹ − 1, шамамен 2.1 миллиард."],
+[7,"A video has 5,962,958,940 views. Which type stores this count?",["Int64","Int32","Boolean","ObjectId"],"The number is above the Int32 limit, so Long (Int64) is needed.","Сан Int32 шегінен асады, сондықтан Long (Int64) керек."],
+[7,"How many bytes does an ObjectId have?",["12","16","24","8"],"12 bytes, shown as 24 hexadecimal characters.","12 байт, экранда 24 hex таңба болып көрінеді."],
+[7,"What is stored in the first 4 bytes of an ObjectId?",["The creation time","The database name","The document size","The user password"],"That is why `getTimestamp()` works on an ObjectId.","Алғашқы 4 байт — құрылған уақыты, сондықтан `getTimestamp()` жұмыс істейді."],
+[7,"How does BSON store a Date?",["Milliseconds since 1 January 1970 UTC","Text in the day.month.year local form","Seconds since the database was created","Three separate numbers in one array"],"A date is a 64-bit number of milliseconds since the Unix epoch.","Date — 1970 жылғы 1 қаңтардан (UTC) бергі миллисекунд саны."],
+[7,"Why is a real Date better than a date string?",["Range queries and sorting work correctly","It is always shown in your local language","It can be edited without any permission","It takes no space inside the document"],"A string like `10.09.2026` sorts by characters, not by time.","`10.09.2026` сияқты string уақыт бойынша емес, таңба бойынша сұрыпталады."],
+[7,"In modern mongosh, which type does `{ qty: 5 }` get?",["Int32","Int64","Decimal128","String"],"Modern mongosh stores small whole numbers as Int32. Watch out: the lecture says a plain number is Double, which was true for the old `mongo` shell.","Қазіргі mongosh кіші бүтін санды Int32 етеді. Абайла: лекцияда double делінген, бұл ескі `mongo` shell-ге қатысты."],
+[7,"What is Extended JSON for?",["Keeping BSON types in JSON text","Making JSON files much smaller","Adding comments to JSON files","Drawing JSON files as tables"],"Wrappers such as `$oid` and `$date` tell MongoDB the real type.","`$oid`, `$date` сияқты орауыштар нақты BSON типін мәтінде сақтайды."],
+[7,"Which wrapper means Decimal128 in Extended JSON?",["`$numberDecimal`","`$numberDouble`","`$numberLong`","`$numberMoney`"],"For example: `{\"$numberDecimal\": \"1247.99\"}`.","Мысалы: `{\"$numberDecimal\": \"1247.99\"}`."],
+[7,"What does `{\"$oid\": \"6650a1b2c3d4e5f6a7b80001\"}` become?",["An ObjectId","A Decimal128","A plain String","An Int64 value"],"`$oid` is the Extended JSON wrapper for ObjectId.","`$oid` — ObjectId-дің Extended JSON орауышы."],
+
+[8,"What happens if you insert a second document with the same `_id`?",["A duplicate key error (E11000)","The old document is replaced","Both documents are stored","The new one gets another `_id`"],"`_id` has a unique index, so the insert fails with E11000.","`_id` бірегей болуы керек, сондықтан E11000 қатесі шығады."],
+[8,"By default, `insertMany` gets A1, A2 (duplicate), A3. How many are inserted?",["1","2","3","0"],"Ordered mode stops at the first error: A1 is in, A3 is not even tried.","Ordered режим бірінші қатеде тоқтайды: тек A1 жазылады, A3-ке кезек жетпейді."],
+[8,"With `{ ordered: false }`, B1, B2 (duplicate), B3 are sent. How many are inserted?",["2","1","3","0"],"Unordered mode skips the failed one and continues: B1 and B3 are in.","Unordered режим қатені аттап өтеді: B1 мен B3 жазылады."],
+[8,"What is the default mode of `insertMany()`?",["Ordered","Unordered","Parallel","Random"],"The default is `ordered: true`.","Әдепкі мәні — `ordered: true`."],
+[8,"Who usually creates `_id` when you do not provide it?",["The driver or mongosh","The operating system","The web browser user","The mongoimport file"],"The client driver generates an ObjectId before sending the document.","ObjectId-ді әдетте driver (немесе mongosh) жібермес бұрын жасайды."],
+[8,"Which tool loads a JSON file into a collection?",["`mongoimport`","`mongoexport`","`mongodump`","`mongostat`"],"`mongoimport` loads JSON, CSV or TSV files.","`mongoimport` JSON, CSV, TSV файлдарын collection-ға жүктейді."],
+[8,"Where do you run `mongoimport`?",["In the system command line","Inside the mongosh prompt","Inside the JSON file itself","In the browser address bar"],"It is a separate program, not a mongosh command.","Бұл бөлек программа: mongosh ішінде емес, cmd/terminal-да іске қосылады."],
+[8,"When do you need the `--jsonArray` flag?",["When the file is one `[ ... ]` array","When the file has only one field","When the file is larger than 1 GB","When the file has no `_id` values"],"Without the flag mongoimport expects separate documents, not one array.","Файл бір `[ ... ]` массив болса керек. Флагсыз бөлек document-тер күтіледі."],
+[8,"Which `mongoimport` option deletes the old collection first?",["`--drop`","`--clean`","`--reset`","`--delete`"],"`--drop` removes the collection before importing, so there are no duplicates.","`--drop` импорт алдында ескі collection-ды өшіреді."],
+[8,"Which tool saves a collection to a JSON file?",["`mongoexport`","`mongoimport`","`mongorestore`","`mongosh`"],"`mongoexport` writes JSON or CSV. `mongodump` writes binary BSON.","`mongoexport` JSON/CSV жазады, ал `mongodump` екілік BSON жасайды."],
+[8,"Which query finds products whose price is stored as Decimal128?",["`{ price: { $type: 'decimal' } }`","`{ price: { $type: 'money' } }`","`{ $type: { price: 'decimal' } }`","`{ price: { $is: 'decimal' } }`"],"The `$type` alias for Decimal128 is `decimal`.","Decimal128 үшін `$type` атауы — `decimal`."],
+[8,"Which `$type` alias means Int64?",["`long`","`int`","`big`","`int64`"],"`int` is Int32, `long` is Int64.","`int` — Int32, `long` — Int64."],
+[8,"What does `{ discount: null }` find?",["Documents where discount is null or missing","Documents where discount is equal to zero","Documents where discount is an empty string","Documents where discount has a wrong type"],"To find only explicit nulls use `{ discount: { $type: 'null' } }`.","null да, field-і мүлде жоқ та табылады. Тек нақты null үшін `$type: 'null'`."],
+[8,"`price` is the number 20. What does `find({ price: '20' })` return?",["Nothing, the types differ","The document, 20 equals '20'","An error about the wrong type","All documents with any price"],"MongoDB does not convert strings to numbers when comparing.","MongoDB салыстырғанда string-ті санға айналдырмайды, сондықтан ештеңе табылмайды."],
+[8,"Which filter finds documents that have the `discount` field at all?",["`{ discount: { $exists: true } }`","`{ discount: { $has: true } }`","`{ $exists: { discount: true } }`","`{ discount: { $field: true } }`"],"`$exists: true` also matches fields whose value is null.","`$exists: true` field бар болса табады, мәні null болса да."]
+];
+{
+const $=i=>document.getElementById(i),KEY="nosql-quiz-v1",all=(s,f)=>document.querySelectorAll(s).forEach(f);
+let db={};try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+db.best??={};db.miss??=[];db.tries??=0;db.lang??="kk";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),fmt=s=>esc(s).replace(/&#96;/g,"`").replace(/`([^`]+)`/g,"<code>$1</code>");
+// Stable ids: topic + position inside the topic, so saved mistakes survive new questions added at the end of a topic
+const seen={},BANK=Q.map(([t,q,o,en,kk])=>({id:t+"-"+(seen[t]=(seen[t]||0)+1),t,q,o,en,kk})),byId=Object.fromEntries(BANK.map(q=>[q.id,q]));
+const topic=t=>TOPICS.find(x=>x[0]===t);
+let s=null,last=null,filter="all",view="home",yes=null;
+const show=v=>{view=v;for(const x of["home","quiz","result"])$(x).hidden=x!==v;if(v==="home")home();scrollTo(0,0)};
+function home(){
+  $("nAll").textContent=BANK.length;$("nTop").textContent=TOPICS.length;$("nTry").textContent=db.tries;$("nBad").textContent=db.miss.filter(i=>byId[i]).length;
+  $("resume").hidden=!db.open;
+  $("topics").innerHTML=[1,2,3].map(w=>`<h3 class="wk">Week ${w}</h3><div class="topics">`+TOPICS.filter(t=>t[1]===w).map(([id,,n])=>{const b=db.best[id];
+    return `<button class="tile" data-mode="t${id}"><strong>${n}</strong><span>${seen[id]} questions${b===undefined?"":", best "+b+"%"}</span>${b===undefined?"":`<div class="bar"><i style="width:${b}%"></i></div>`}</button>`}).join("")+"</div>").join("");
+}
+function start(mode,ids){
+  let pool,name,t=null;
+  if(ids){pool=ids.map(i=>byId[i]);name="Mistake review"}
+  else if(mode==="weak"){pool=db.miss.map(i=>byId[i]).filter(Boolean);name="My mistakes"}
+  else if(mode==="all"){pool=BANK;name="All questions"}
+  else if(mode==="w3"){pool=BANK.filter(q=>topic(q.t)[1]===3);name="Week 3"}
+  else if(mode[0]==="t"){t=+mode.slice(1);pool=BANK.filter(q=>q.t===t);name=topic(t)[2]}
+  else{const n={mock20:20,mock40:40,quick:10}[mode];pool=mix(BANK).slice(0,n);name=n===10?"Quick 10":"Mock exam "+n}
+  if(!pool.length)return ask("No mistakes yet","Finish any quiz first. Or you are simply that good.",null);
+  s={mode,ids,name,t,cur:0,items:mix(pool).map(q=>({id:q.id,p:mix([0,1,2,3]),a:null}))};
+  keep();show("quiz");draw();
+}
+function keep(){db.open=s;save()}
+function draw(){
+  const it=s.items[s.cur],q=byId[it.id],n=s.items.length;
+  $("title").textContent=s.name;$("cur").textContent=s.cur+1;$("tot").textContent="/ "+n;$("fill").style.width=(s.cur+1)/n*100+"%";
+  $("topic").textContent=topic(q.t)[2];$("text").innerHTML=fmt(q.q);
+  $("opts").innerHTML=it.p.map((k,i)=>`<button class="opt" role="radio" data-i="${i}"><u>${"ABCD"[i]}</u><span>${fmt(q.o[k])}</span></button>`).join("");
+  $("prev").disabled=!s.cur;$("next").textContent=s.cur===n-1?"Finish":"Next";mark();
+}
+function mark(){const a=s.items[s.cur].a;all(".opt",b=>b.setAttribute("aria-checked",a===+b.dataset.i));$("done").textContent=s.items.filter(x=>x.a!==null).length+" of "+s.items.length+" answered"}
+function pick(i){s.items[s.cur].a=i;keep();mark()}
+function move(d){const n=s.cur+d;if(n<0)return;if(n>=s.items.length)return finish();s.cur=n;keep();draw();scrollTo(0,0)}
+function ask(t,p,y,label){$("dt").textContent=t;$("dp").textContent=p;yes=y;$("dy").hidden=!y;$("dy").textContent=label||"";$("dn").textContent=y?"Keep answering":"OK";$("dlg").showModal()}
+function finish(){const m=s.items.filter(x=>x.a===null).length;m?ask("Submit now?",m+(m===1?" question has":" questions have")+" no answer yet and will count as mistakes.",grade,"Submit now"):grade()}
+const right=x=>x.a!==null&&x.p[x.a]===0;
+function grade(){
+  const n=s.items.length,ok=s.items.filter(right).length,sk=s.items.filter(x=>x.a===null).length,p=Math.round(ok/n*100),m=new Set(db.miss);
+  s.items.forEach(x=>right(x)?m.delete(x.id):m.add(x.id));db.miss=[...m];db.tries++;
+  if(s.t)db.best[s.t]=Math.max(db.best[s.t]??0,p);
+  last=s;s=null;db.open=null;save();filter="all";
+  $("rt").textContent=last.name;$("pct").textContent=p+"%";
+  $("grade").textContent=p===100?"Perfect. MongoDB should query you.":p>=85?"Strong. Exam: { status: 'ready' }":p>=65?"Good, a few fields are still null.":p>=40?"Eventually consistent. Run it again.":"404 knowledge not found, yet. Read the explanations and retry.";
+  $("counts").textContent=`${ok} correct, ${n-ok-sk} wrong, ${sk} unanswered`;$("fix").disabled=ok===n;
+  show("result");review();
+}
+function review(){
+  all("[data-f]",b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
+  $("review").innerHTML=last.items.map((x,i)=>{const q=byId[x.id],r=right(x);if(filter==="bad"&&r)return"";
+    return `<article class="rev"><span class="mute">${i+1}. ${topic(q.t)[2]}</span><h3>${fmt(q.q)}</h3>${r?"":`<p class="badc">Your answer: ${x.a===null?"none":fmt(q.o[x.p[x.a]])}</p>`}<p class="good">Correct: ${fmt(q.o[0])}</p><p class="why" lang="${db.lang}">${fmt(q[db.lang])}</p></article>`}).join("")||"<p>No mistakes here. Go get some tea.</p>";
+}
+function lang(l){db.lang=l;save();all("[data-lang]",b=>b.setAttribute("aria-pressed",b.dataset.lang===l));if(view==="result")review()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.mode)start(d.mode);else if(d.lang)lang(d.lang);else if(d.i)pick(+d.i);else if(d.f){filter=d.f;review()}});
+$("brand").onclick=$("back").onclick=$("homeb").onclick=()=>show("home");
+$("resume").onclick=()=>{s=db.open;show("quiz");draw()};
+$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);$("submit").onclick=finish;
+$("again").onclick=()=>start(last.mode,last.ids);$("fix").onclick=()=>start("fix",last.items.filter(x=>!right(x)).map(x=>x.id));
+$("dn").onclick=()=>$("dlg").close();$("dy").onclick=()=>{$("dlg").close();yes?.()};
+document.addEventListener("keydown",e=>{if(view!=="quiz"||$("dlg").open||e.ctrlKey||e.metaKey||e.altKey)return;
+  const i="abcd".indexOf(e.key.toLowerCase());if(e.key.length===1&&i>=0)pick(i);else if(e.key==="ArrowRight")move(1);else if(e.key==="ArrowLeft")move(-1)});
+if(db.open&&!db.open.items?.every(x=>byId[x.id]))db.open=null;
+lang(db.lang);home();
+}
+</script>
+</body>
+</html>
